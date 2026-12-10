@@ -50,3 +50,4 @@ No linter is configured. CI (`.github/workflows/ci.yml`) runs build, tests, bund
   footprint, ~480 MB of frames). Measure them with the benchmark's `frames_mb` (`ProcessMeter.mappedMB`).
 
 Learned something durable about this repo? Add one line here in your PR.
+- `tools/sign-and-notarize.sh` signs build/Lucid.app inside out with a Developer ID (hardened runtime, the extension keeps its sandbox entitlements), notarizes, staples and writes Lucid.zip. `DRY_RUN=1` checks it with an ad-hoc signature. Why: never `codesign --deep`, it strips the extension's entitlements.
