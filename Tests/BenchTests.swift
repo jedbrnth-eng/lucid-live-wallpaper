@@ -42,6 +42,20 @@ func registerBenchTests() {
         expectEqual(row?["displays"] as? Int, 2); expectEqual(row?["file"] as? String, "x.mp4")
         expectEqual((safe as? [String: Any])?["load1"] as? Double, 4.5)
     }
+    test("Meter: memory mapped under a VM tag is counted (decoded video frames are IOSurfaces, outside the footprint)") {
+        let tag = 241   // VM_MEMORY_APPLICATION_SPECIFIC_2: nothing else in the test process uses it
+        let before = ProcessMeter.mappedMB(tag: tag)
+        var addr: mach_vm_address_t = 0
+        let size: mach_vm_size_t = 8 << 20
+        let kr = mach_vm_allocate(mach_task_self_, &addr, size, VM_FLAGS_ANYWHERE | Int32(bitPattern: UInt32(tag) << 24))   // VM_MAKE_TAG
+        expectEqual(kr, KERN_SUCCESS)
+        let during = ProcessMeter.mappedMB(tag: tag)
+        mach_vm_deallocate(mach_task_self_, addr, size)
+        expectEqual(before, 0)
+        expectEqual(during, 8, "8 MB mapped under the tag")
+        expectEqual(ProcessMeter.mappedMB(tag: tag), 0, "and gone once unmapped")
+        expectEqual(ProcessMeter.iosurfaceTag, 88, "VM_MEMORY_IOSURFACE")
+    }
     test("Meter: median of rounds (odd, even, empty)") {
         expectEqual(ProcessMeter.median([3, 1, 2]), 2)
         expectEqual(ProcessMeter.median([4, 1, 3, 2]), 2.5)

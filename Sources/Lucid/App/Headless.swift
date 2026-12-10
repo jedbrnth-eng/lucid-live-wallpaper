@@ -11,6 +11,7 @@
 // It writes check.json in LUCID_SUPPORT_DIR and quits. The playback benchmark:
 //   LUCID_SUPPORT_DIR=/tmp/lucid-bench build/Lucid.app/Contents/MacOS/Lucid -lucidBench <video or folder>
 //       [-benchDisplays 1,2,3] [-benchSeconds 20] [-benchRounds 3] [-benchHalfSpeed off,on]
+// `-lucidBench <video> -benchCovered YES` covers every display for longer than the release delay and uncovers it.
 // `-lucidBench idle` measures the app itself (store, engine, Day/Night, folder watching) with nothing playing.
 // It writes bench.json in LUCID_SUPPORT_DIR and quits. See PlaybackBench.swift for what is measured.
 // Screenshots of app screens with a generated demo library (DevShots.swift):
@@ -49,6 +50,7 @@ import AppKit
         let half = (DevMode.arg("benchHalfSpeed") ?? "off").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) == "on" }
         Task { @MainActor in
             let report = target == "idle" ? await PlaybackBench.idle(seconds: max(2, seconds), rounds: max(1, rounds))
+                : DevMode.flag("benchCovered") ? await PlaybackBench.covered(file: target, seconds: max(2, seconds))
                 : await PlaybackBench.run(files: PlaybackBench.videos(at: target), displays: displays.isEmpty ? [1, 2] : displays,
                                           seconds: max(2, seconds), rounds: max(1, rounds), halfSpeed: half.isEmpty ? [false] : half)
             let out = Paths.support.appendingPathComponent("bench.json")

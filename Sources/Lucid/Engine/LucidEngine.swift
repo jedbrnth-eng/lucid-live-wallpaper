@@ -323,17 +323,20 @@ import ImageIO
             pausedSince = nil
             if parked { unpark(); return }
         } else if pausedSince == nil { pausedSince = now() }
-        armIdleRelease()
         var needAudio = false
         var displays: [DisplayPlayback] = []
         for s in surfaces.values {
             let covered = Pref.pauseWhenCovered && !s.visible
+            // A display covered for a long time lets its paused player go (armIdleRelease); uncovered, it comes back.
+            if covered { if s.coveredSince == nil { s.coveredSince = now(); s.coverHandled = false } }
+            else { s.coveredSince = nil; s.coverHandled = false; s.restorePlayer() }
             let run = RunDecision.shouldRun(global: kind, covered: covered, fadingOut: false, wasRunning: s.wantsRun)
             s.setRunning(run)
             displays.append(covered ? .covered : .playing)
             if run && (s.assignment.reactive?.any ?? false) { needAudio = true }
         }
         for s in fading { s.setRunning(RunDecision.shouldRun(global: kind, covered: false, fadingOut: true, wasRunning: s.wantsRun)) }
+        armIdleRelease()
         statusText = PlaybackStatus.text(global: kind, displays: displays)
         if kind == nil, displays.isEmpty, !currentAssignments.isEmpty { statusText = "Showing a still image" }
         if needAudio != audioNeeded {
@@ -348,11 +351,15 @@ import ImageIO
 
     /// Closes every wallpaper window (and its player and decoded frames) while a global pause lasts long.
     /// The desktop picture (a still of each wallpaper) shows meanwhile. Covered displays are not parked:
-    /// their window is needed to notice when they are uncovered.
-    /// One wake-up at the moment a long global pause is due to release the players (instead of a check every 20 s).
-    /// Re-armed whenever the pause, the setting or the windows change; nothing is armed while playing.
+    /// their window is needed to notice when they are uncovered. Instead, after the same delay, a covered display
+    /// lets its paused player go and shows the frame it stopped on (checkIdleRelease, ScreenSurface.releasePlayer).
+    /// One wake-up at the moment a long global pause, or a display covered for long, is due to release players
+    /// (instead of a check every 20 s). Re-armed whenever the pause, the setting or the windows change; nothing is
+    /// armed while everything plays.
     private func armIdleRelease() {
-        let at = parked || surfaces.isEmpty ? nil : IdleRelease.deadline(pausedSince: pausedSince, afterMinutes: Pref.releaseAfterMinutes)
+        let covered = surfaces.values.filter { $0.player != nil && !$0.coverHandled }.compactMap(\.coveredSince)
+        let at = parked || surfaces.isEmpty ? nil
+            : IdleRelease.nextDeadline(pausedSince: pausedSince, coveredSince: covered, afterMinutes: Pref.releaseAfterMinutes)
         guard at != idleReleaseAt else { return }
         idleReleaseTimer?.invalidate(); idleReleaseTimer = nil
         idleReleaseAt = at
@@ -364,8 +371,18 @@ import ImageIO
     }
 
     func checkIdleRelease() {
-        guard !parked, !surfaces.isEmpty, IdleRelease.shouldRelease(pausedSince: pausedSince, now: now(), afterMinutes: Pref.releaseAfterMinutes) else { return }
-        park()
+        guard !parked, !surfaces.isEmpty else { return }
+        if IdleRelease.shouldRelease(pausedSince: pausedSince, now: now(), afterMinutes: Pref.releaseAfterMinutes) { park(); return }
+        // Displays covered for long (a full-screen app or game): each keeps its window and the frame it stopped on,
+        // and lets its player go unless another display still plays that video.
+        let covered = surfaces.filter { $0.value.player != nil && !$0.value.coverHandled }.compactMapValues(\.coveredSince)
+        for k in IdleRelease.coveredDue(coveredSince: covered, now: now(), afterMinutes: Pref.releaseAfterMinutes) {
+            guard let s = surfaces[k] else { continue }
+            s.coverHandled = true
+            if !SharedPlayers.shared.isRunning(path: s.assignment.path, speed: s.playSpeed) { s.releasePlayer() }
+        }
+        idleReleaseAt = nil
+        armIdleRelease()
     }
     func park() {
         for s in surfaces.values { s.close() }

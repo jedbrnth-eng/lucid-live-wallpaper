@@ -46,4 +46,7 @@ No linter is configured. CI (`.github/workflows/ci.yml`) runs build, tests, bund
 - Releases: bumping `VERSION` on main auto-publishes; keep `Info.plist` versions in sync and add
   a `## [x.y.z]` CHANGELOG section first. Why: release notes are cut from that section.
 
+- Decoded video frames live in IOSurfaces, outside the footprint Activity Monitor shows (a 4K 240 fps clip: ~20 MB
+  footprint, ~480 MB of frames). Measure them with the benchmark's `frames_mb` (`ProcessMeter.mappedMB`).
+
 Learned something durable about this repo? Add one line here in your PR.

@@ -35,10 +35,14 @@ import AVFoundation
         return p
     }
 
+    /// Whether this file's player at this speed is running for some display.
+    func isRunning(path: String, speed: Double) -> Bool { share.shouldRun(PlayerShareKey(path: path, speed: speed)) }
+
     /// Moves this file's player at this speed to `time()` (a speed change cross-fades into the new player there).
     /// AVPlayerLooper fills a new player's queue a moment after it is made, and a seek before that is dropped
     /// (the video would start from 0), so this waits for the first item and reads `time()` only then.
-    func seek(path: String, speed: Double, to time: @escaping @MainActor () -> CMTime) {
+    /// `done` runs once the player is there (not at all if the player goes first).
+    func seek(path: String, speed: Double, to time: @escaping @MainActor () -> CMTime, done: (@MainActor () -> Void)? = nil) {
         let k = PlayerShareKey(path: path, speed: speed)
         guard let p = loops[k]?.player else { return }
         seekCount += 1
@@ -49,7 +53,9 @@ import AVFoundation
                 MainActor.assumeIsolated {
                     guard let self, self.pendingSeeks[k]?.id == id else { return }
                     self.pendingSeeks[k] = nil
-                    p.seek(to: time(), toleranceBefore: .zero, toleranceAfter: .zero)
+                    p.seek(to: time(), toleranceBefore: .zero, toleranceAfter: .zero) { _ in
+                        if let done { DispatchQueue.main.async { MainActor.assumeIsolated { done() } } }
+                    }
                 }
             }
         }
