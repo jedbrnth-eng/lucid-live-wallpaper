@@ -197,7 +197,7 @@ Turn on **Settings → Weather wallpapers**, then in **Displays → Weather…**
 
 Straight answers, so you don't have to find out after installing:
 
-- **No moving Lock Screen.** macOS has no public way for apps to put video on the Lock Screen, so Lucid doesn't. A screen saver version is possible but not shipped yet: see [docs/lock-screen-feasibility.md](docs/lock-screen-feasibility.md).
+- **Moving Lock Screen: experimental, macOS 26+ only, off by default.** macOS has no public way to put video on the Lock Screen. Settings → Lock Screen turns on a wallpaper extension that uses a private part of macOS, so an update can break it. See [docs/lockscreen.md](docs/lockscreen.md).
 - **No Wallpaper Engine files.** Wallpaper Engine projects (scenes, web and application wallpapers, `.pkg` files) don't open. Lucid plays ordinary video and photo files.
 - **Not notarized by Apple (yet).** The first launch needs the one-time **Open Anyway** step above, or the installer script.
 - **Apple Silicon only.** Lucid is built for M1 or newer on macOS 14 Sonoma or later. Intel Macs aren't supported.
@@ -238,8 +238,9 @@ Sources/Lucid/
 ├── Update/     optional update check
 ├── Weather/    optional weather wallpapers (Open-Meteo)
 └── Views/      SwiftUI screens and components
+Sources/LucidWallpaperExtension/   Lock Screen wallpaper extension (experimental, macOS 26+)
 Tests/          unit tests (./test.sh) and saved-data / API fixtures
-docs/           security review, lock-screen feasibility, media
+docs/           security review, Lock Screen notes, media
 packaging/      draft Homebrew cask (not published)
 tools/          catalog builder and its tests
 ```
@@ -292,6 +293,7 @@ The benchmark plays the clip (or every video in a folder) the way the desktop do
 
 - Sunrise and sunset: NOAA Global Monitoring Laboratory's solar calculator equations (public domain).
 - Weather data: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0.
+- Lock Screen support adapts code from [Phosphene](https://github.com/kageroumado/phosphene) (MIT, © 2026 kageroumado); the MIT notice is kept in each adapted file under `Sources/LucidWallpaperExtension/`. It also learned from [Aerial](https://github.com/AerialScreensaver/Aerial) (MIT), [AppexSaverMinimal](https://github.com/AerialScreensaver/AppexSaverMinimal) (MIT) and [MirageWallpaper](https://github.com/laobamac/MirageWallpaper) (GPL-3.0) without copying their code. Details: [SOURCES.md](SOURCES.md#code-credits-lock-screen).
 
 ## Contributing
 

@@ -59,6 +59,34 @@ import AppKit
         app.run()
     }
 
+    /// The Lock Screen toggle's work, headless: register/unregister the embedded extension with pluginkit and write
+    /// the handoff file for `-lockClip` (in LUCID_SUPPORT_DIR). Prints one JSON line. Never touches a wallpaper.
+    static func runLockScreen() {
+        guard DevMode.lock, let action = DevMode.arg("lucidLockScreen") else {
+            FileHandle.standardError.write(Data("lucidLockScreen needs LUCID_SUPPORT_DIR (a throwaway folder).\n".utf8))
+            exit(2)
+        }
+        LucidEngine.setsDesktopPicture = false
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        Task { @MainActor in
+            let b = LockScreenBridge.shared
+            var out: [String: Any] = ["supported": LockScreen.isSupportedHere, "appex": b.appexURL.path, "hasAppex": b.hasAppex]
+            if action == "on" || action == "off" { out["error"] = b.setEnabled(action == "on") ?? "" }
+            if action == "on", let clip = DevMode.arg("lockClip") {
+                let a = Assignment(itemID: "dev:lock", title: URL(fileURLWithPath: clip).lastPathComponent, path: clip, kind: .video)
+                out["handoff"] = (await b.writeHandoff(a)).map { String(data: $0.encoded(), encoding: .utf8) ?? "" } ?? "none"
+                out["handoffFile"] = LockScreen.handoffFile(support: Paths.support).path
+            }
+            out["enabled"] = LockScreenBridge.enabled
+            out["registered"] = b.refreshStatus()
+            out["tileIsSystemWallpaper"] = LockScreenBridge.ownsSystemWallpaper
+            if let d = try? JSONSerialization.data(withJSONObject: out, options: [.sortedKeys]) { print("LOCKSCREEN " + (String(data: d, encoding: .utf8) ?? "")) }
+            exit(0)
+        }
+        app.run()
+    }
+
     static func runShots() {
         guard DevMode.shots, let out = DevMode.arg("lucidShots") else {
             FileHandle.standardError.write(Data("lucidShots needs LUCID_SUPPORT_DIR (a throwaway folder).\n".utf8))

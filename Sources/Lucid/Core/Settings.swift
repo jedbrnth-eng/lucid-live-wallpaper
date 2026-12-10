@@ -34,12 +34,16 @@ enum DevMode {
     static let shots = shotsRequested && ProcessInfo.processInfo.environment["LUCID_SUPPORT_DIR"] != nil
     /// This launch is a headless development run (the check, the benchmark or the screenshots; App/Headless.swift):
     /// the SwiftUI app never starts, nothing is put on screen and the Keychain is never read.
-    static let headless = checkRequested || benchRequested || shotsRequested
+    /// `-lucidLockScreen on|off|status [-lockClip <video>]` (with LUCID_SUPPORT_DIR): the Lock Screen toggle's work
+    /// (pluginkit, handoff file) without the app, printing JSON. Never sets a wallpaper (App/Headless.swift).
+    static let lockRequested = arg("lucidLockScreen") != nil
+    static let lock = lockRequested && ProcessInfo.processInfo.environment["LUCID_SUPPORT_DIR"] != nil
+    static let headless = checkRequested || benchRequested || shotsRequested || lockRequested
     static let checkSuite = "com.jedbrn.lucid.devcheck"
     /// Settings storage: during the check or the benchmark, a separate suite that starts empty every run, so they
     /// never read or change your real preferences (shortcuts, update check, location, speed).
     static let defaults: UserDefaults = {
-        guard check || bench || shots, let s = UserDefaults(suiteName: checkSuite) else { return .standard }
+        guard check || bench || shots || lock, let s = UserDefaults(suiteName: checkSuite) else { return .standard }
         s.removePersistentDomain(forName: checkSuite)
         return s
     }()

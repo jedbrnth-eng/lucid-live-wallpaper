@@ -211,6 +211,7 @@ import ImageIO
 
     private func setDesktop(_ url: URL, _ screen: NSScreen) {
         if let h = Self.desktopHook { h(url, screen); return }
+        if LockScreenBridge.ownsSystemWallpaper { return }   // Lucid's Lock Screen tile is the system wallpaper: keep it
         try? NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [
             .imageScaling: NSNumber(value: NSImageScaling.scaleProportionallyUpOrDown.rawValue),
             .allowClipping: NSNumber(value: true)])
@@ -227,6 +228,8 @@ import ImageIO
             }
         }
     }
+    /// Lock Screen turned off: put Lucid's desktop pictures back (left alone while Lucid's tile was the system wallpaper).
+    func reapplyDesktopPictures() { for s in NSScreen.screens { if let a = assignment(for: s) { setDesktopPicture(a, [s]) } } }
     private func updateDesktopPictures() {
         for s in NSScreen.screens where rule(for: s) != nil {
             if let a = assignment(for: s) { setDesktopPicture(a, [s]) }
