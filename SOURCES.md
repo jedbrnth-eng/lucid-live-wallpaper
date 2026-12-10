@@ -129,3 +129,17 @@ Keyless 4K sources: ESA/Webb, ESA/Hubble and ESO (CC BY 4.0, see the table above
 [26] https://cindori.com/support/order/legal/license-agreement — Cindori EULA
 [27] https://cindori.com/how-to/backdrop-community-wallpaper-platform-guide — Cindori: Backdrop community platform guide
 [28] https://cindori.com/support/backdrop/general/publishing-wallpapers — Cindori: Publishing wallpapers
+
+## Code credits: Lock Screen
+
+Lucid's Lock Screen support (experimental, macOS 26+, `Sources/LucidWallpaperExtension/`) adapts code from MIT-licensed work. Lucid is GPL-3.0; the MIT notices stay in the adapted files' headers. How the feature works: [docs/lockscreen.md](docs/lockscreen.md).
+
+| Project | Licence | Commit | Used for |
+|---|---|---|---|
+| [Phosphene](https://github.com/kageroumado/phosphene) | MIT, © 2026 kageroumado | `9ecb15285555326b25d76d1d54ee166b3d5b153c` | Code adapted: XPC protocols, interface set-up, Settings tile shims, remote-context and snapshot reply objects, request reflection, caller check, renderer approach. |
+| [Aerial](https://github.com/AerialScreensaver/Aerial) | MIT, © 2015–present Guillaume Louel and contributors | `dceaceb666743e852ba5d1ff2642e80d40ffcfc2` | Studied (sandbox entitlements, README). No code copied. |
+| [JohnCoates/Aerial](https://github.com/JohnCoates/Aerial) | MIT, © 2015 John Coates | `6b4aa82ab3d5e247a198d86c3d645fcf68c98fec` | Studied (history of the screen saver route). No code copied. |
+| [AppexSaverMinimal](https://github.com/AerialScreensaver/AppexSaverMinimal) | MIT, © 2026 Guillaume Louel | `bac4ce89915570046846ad046cbd8da2398882d5` | Studied (BACKGROUND.md). No code copied. |
+| [MirageWallpaper](https://github.com/laobamac/MirageWallpaper) | GPL-3.0 | `50f9cfc2cde069836a73b9ac51529f215f03efc8` | Studied (pluginkit registration, lock-only playback). No code copied. |
+| [MacWall](https://macwall.app/docs/live-lock-screen-and-screen-saver) | Closed source | – | Public documentation only (behaviour). |
+

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Lucid's wallpaper extension (experimental). build.sh copies Lucid's version numbers in. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>Lucid Lock Screen</string>
+	<key>CFBundleExecutable</key><string>LucidWallpaper</string>
+	<key>CFBundleIdentifier</key><string>com.jedbrn.lucid.wallpaper</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>LucidWallpaper</string>
+	<key>CFBundlePackageType</key><string>XPC!</string>
+	<key>CFBundleShortVersionString</key><string>0</string>
+	<key>CFBundleVersion</key><string>0</string>
+	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+	<key>LSMinimumSystemVersion</key><string>26.0</string>
+	<key>NSHumanReadableCopyright</key><string>Copyright (c) 2026 Jed Brown. GPL-3.0. Adapts MIT code from Phosphene (c) 2026 kageroumado.</string>
+	<key>EXAppExtensionAttributes</key>
+	<dict>
+		<key>EXExtensionPointIdentifier</key><string>com.apple.wallpaper</string>
+	</dict>
+</dict>
+</plist>

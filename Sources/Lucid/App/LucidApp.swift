@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let store = Store.shared
             store.engine.refresh()
             store.startDownloadsWatcher()
+            LockScreenBridge.shared.start(store.engine)   // no-op unless Settings > Lock Screen is on
             HotkeyCenter.shared.handler = { action in
                 switch action {
                 case .pauseResume: store.engine.togglePause()
@@ -115,6 +116,7 @@ enum LucidMain {
             if DevMode.checkRequested { Headless.runCheck() }
             else if DevMode.benchRequested { Headless.runBench() }
             else if DevMode.shotsRequested { Headless.runShots() }
+            else if DevMode.lockRequested { Headless.runLockScreen() }
             else { LucidApp.main() }
         }
     }

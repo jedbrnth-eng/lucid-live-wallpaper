@@ -6,6 +6,7 @@ All notable changes to Lucid. The format follows [Keep a Changelog](https://keep
 
 ### Added
 - **Pick for me in Day & Night.** Open Day/Night and the four slots are already filled from your library, chosen by the light in each wallpaper: the darkest for night, the brightest for day, an orange one for dusk and a soft pink or mauve one for dawn (words like "sunset" or "stars" in a title help). Dawn and dusk stay empty when nothing looks like them. The sheet now shows the four picks as a strip in the order the day plays them, with today's start time for each and a bar of their colours. Change any of them before you press Set; a saved Day/Night pair opens as it is.
+- **Lock Screen (experimental, macOS 26+, off by default).** Settings → Lock Screen turns on a wallpaper extension inside Lucid. Pick "Lucid wallpaper" in System Settings → Wallpaper and the wallpaper you set in Lucid moves on the Lock Screen too. On the desktop Lucid keeps playing it as before, and the extension only decodes while the Mac is locked, so the video is never decoded twice. It uses a part of macOS Apple doesn't document, so a macOS update can break it; it is hidden on macOS 14 and 15. Code adapted from Phosphene (MIT). See docs/lockscreen.md.
 - **Half speed for 240 fps videos** (Settings → Look, off by default). Apple's Aerials are filmed at 240 frames a second, more than any display shows. Turn this on and Lucid plays them at half speed, in slow motion, so it decodes half as many frames. Measured offscreen on an M4 Max with the setting off and on in turn, at the same load: 11–21 % less CPU energy for Lucid's own process in two runs (CPU time about the same). A speed you set on a wallpaper still wins, and other videos keep their speed.
 
 ### Changed
@@ -15,6 +16,7 @@ All notable changes to Lucid. The format follows [Keep a Changelog](https://keep
 ### Developer
 - `-lucidShots <folder>` (with `LUCID_SUPPORT_DIR`) renders app screens to PNG with a generated demo library, also without anything on screen. Headless runs never read the Keychain.
 - `-lucidBench <video or folder>` (with `LUCID_SUPPORT_DIR`) measures what playback costs Lucid per video and per number of displays, and writes `bench.json`. It never starts the app's windows, menu-bar item or Dock icon and never puts anything on screen, so it is safe next to your everyday copy. It records the Mac's load average with every run, because other work skews the figures.
+- `-lucidLockScreen on|off|status [-lockClip <video>]` (with `LUCID_SUPPORT_DIR`) runs the Lock Screen toggle's work headless: pluginkit registration and the handoff file, printed as JSON. `tools/lockscreen-renderer-check.sh <video>` plays the Lock Screen renderer off-screen in a remote CAContext and checks that it loops. `LUCID_LOCK_DEV_SUPPORT` builds an extension that reads a throwaway folder.
 - `-benchHalfSpeed off,on` runs every benchmark round with the half-speed setting off and then on, so the two are compared in one process at the same load.
 
 ### Security

@@ -1,5 +1,7 @@
 # Lock Screen and Screen Saver: feasibility (Lucid 1.3.0)
 
+> **Update (December 2026):** the Lock Screen is now possible as an opt-in experimental feature on macOS 26+, through the private wallpaper extension point this page ruled out. See [lockscreen.md](lockscreen.md). The public-API analysis below still stands.
+
 Scope: can Lucid show a live video on the macOS Lock Screen and/or as a Screen Saver using **public APIs only**, on macOS 14 (Sonoma) to macOS 26 (Tahoe)? Research done October 2026. Anything marked **Unverified** has not been tested on hardware for this document.
 
 ## TL;DR

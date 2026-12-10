@@ -45,5 +45,7 @@ No linter is configured. CI (`.github/workflows/ci.yml`) runs build, tests, bund
 - Every new source file gets the SPDX header from CONTRIBUTING.md.
 - Releases: bumping `VERSION` on main auto-publishes; keep `Info.plist` versions in sync and add
   a `## [x.y.z]` CHANGELOG section first. Why: release notes are cut from that section.
+- `build.sh` signs `LucidWallpaper.appex` with its entitlements first, then the app without `--deep`. Why: `--deep` re-signs nested code and drops the extension's sandbox entitlements.
+- Never register a dev build's extension against your real Lucid folder: build with `LUCID_LOCK_DEV_SUPPORT=<home-relative throwaway>` and `pluginkit -r` it afterwards. Why: WallpaperAgent keeps using a registered path.
 
 Learned something durable about this repo? Add one line here in your PR.
