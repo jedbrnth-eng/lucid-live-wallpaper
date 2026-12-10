@@ -159,4 +159,13 @@ enum IdleRelease {
         let e = now.timeIntervalSince(t)
         return e >= 0 && e >= Double(afterMinutes) * 60
     }
+    /// Displays (keys) covered for the release delay: their paused players can go. The window stays (it is what
+    /// notices the display being uncovered) and shows the frame it stopped on.
+    static func coveredDue(coveredSince: [String: Date], now: Date, afterMinutes: Int) -> [String] {
+        coveredSince.filter { shouldRelease(pausedSince: $0.value, now: now, afterMinutes: afterMinutes) }.keys.sorted()
+    }
+    /// The one wake-up needed next: the earliest of the global pause's and each covered display's deadline.
+    static func nextDeadline(pausedSince: Date?, coveredSince: [Date], afterMinutes: Int) -> Date? {
+        ([pausedSince] + coveredSince.map(Optional.some)).compactMap { deadline(pausedSince: $0, afterMinutes: afterMinutes) }.min()
+    }
 }

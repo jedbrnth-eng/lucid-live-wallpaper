@@ -52,6 +52,30 @@ enum ProcessMeter {
                             wakeupsPerSecond: round2(perSecond(a.wakeups, b.wakeups)))
     }
 
+    /// VM_MEMORY_IOSURFACE: decoded video frames live in IOSurfaces. They are mapped into Lucid but are not part of
+    /// its footprint (Activity Monitor's "Memory"), yet they take real RAM: the benchmark reports them separately.
+    static let iosurfaceTag = 88
+
+    /// MB of this process's address space mapped under a VM tag (virtual size of those regions, rounded to 0.01).
+    static func mappedMB(tag: Int) -> Double {
+        var addr: mach_vm_address_t = 0
+        var depth: natural_t = 0
+        var total: UInt64 = 0
+        while true {
+            var size: mach_vm_size_t = 0
+            var info = vm_region_submap_info_data_64_t()
+            var count = mach_msg_type_number_t(MemoryLayout<vm_region_submap_info_data_64_t>.size / MemoryLayout<natural_t>.size)
+            let kr = withUnsafeMutablePointer(to: &info) { p in
+                p.withMemoryRebound(to: Int32.self, capacity: Int(count)) { mach_vm_region_recurse(mach_task_self_, &addr, &size, &depth, $0, &count) }
+            }
+            guard kr == KERN_SUCCESS else { break }
+            if info.is_submap != 0 { depth += 1; continue }
+            if Int(info.user_tag) == tag { total += size }
+            addr += size
+        }
+        return round2(Double(total) / 1_048_576)
+    }
+
     /// How far apart the playheads are, in ms. A player that can't read its video reports NaN: left out.
     static func spreadMilliseconds(_ times: [Double]) -> Double {
         let t = times.filter(\.isFinite)

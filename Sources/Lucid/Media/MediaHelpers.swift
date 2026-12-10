@@ -99,6 +99,14 @@ enum Media {
         gen.requestedTimeToleranceAfter = .positiveInfinity
         return try? await gen.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image
     }
+    /// The exact frame at `time`, at the video's full size (a covered display's still, ScreenSurface.releasePlayer).
+    static func still(_ path: String, at time: CMTime) async -> CGImage? {
+        let gen = AVAssetImageGenerator(asset: AVURLAsset(url: URL(fileURLWithPath: path)))
+        gen.appliesPreferredTrackTransform = true
+        gen.requestedTimeToleranceBefore = .zero
+        gen.requestedTimeToleranceAfter = .zero
+        return try? await gen.image(at: time.isNumeric ? time : .zero).image
+    }
     static func thumbURL(id: String) -> URL { Paths.thumbs.appendingPathComponent("thumb-\(Paths.safe(id)).jpg") }
     static func thumbnail(_ path: String, _ kind: Kind, id: String) async -> String? {
         let out = thumbURL(id: id)
